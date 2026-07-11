@@ -1,0 +1,47 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Cormorant Garamond", Georgia, serif;
+  
+  --color-ba-ivory: #FAF6F2;
+  --color-ba-ivory-soft: #FFFDFB;
+  --color-ba-blush: #F3D7E4;
+  --color-ba-blush-deep: #E8C4D2;
+  --color-ba-rose: #E79ABB;
+  --color-ba-gold: #C8A45A;
+  --color-ba-gold-light: #E2C97E;
+  --color-ba-gold-deep: #B98753;
+  --color-ba-beige: #D9B8A4;
+  --color-ba-mocha: #7A5C50;
+  --color-ba-mauve: #8A6C7A;
+  --color-ba-sage: #87957B;
+  --color-ba-text: #3D2E2E;
+  --color-ba-text-light: #7A6A6A;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-ba-ivory);
+    color: var(--color-ba-text);
+    font-family: var(--font-sans);
+    overflow-x: hidden;
+  }
+}
+
+/* Custom scrollbar to match luxury theme */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-ba-ivory);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-ba-gold-deep);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-ba-gold);
+}
+

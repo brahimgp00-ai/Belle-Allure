@@ -1,0 +1,6 @@
+{
+  "name": "Belle Allure",
+  "description": "Premium Moroccan modest fashion boutique featuring interactive 3D elements, elegant glassmorphism designs, and fine luxury accessories.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
