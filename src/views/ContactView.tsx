@@ -1,10 +1,13 @@
 import { useState, ChangeEvent, FormEvent } from 'react';
 import { motion } from 'motion/react';
-import { MessageCircle, Phone, Mail, MapPin, Send, HelpCircle, CheckCircle } from 'lucide-react';
+import { MessageCircle, Phone, Mail, MapPin, Send, CheckCircle } from 'lucide-react';
 import GlassCard from '../components/GlassCard';
 import SectionHeading from '../components/SectionHeading';
+import { useLanguage } from '../context/LanguageContext';
 
 export default function ContactView() {
+  const { t, isRtl } = useLanguage();
+
   const [formState, setFormState] = useState({
     name: '',
     email: '',
@@ -16,7 +19,7 @@ export default function ContactView() {
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (!formState.name || !formState.email || !formState.message) {
-      alert('Veuillez remplir tous les champs requis.');
+      alert(t('contact.formTitle'));
       return;
     }
     // Simulate API delivery
@@ -40,12 +43,12 @@ export default function ContactView() {
   return (
     <div className="pt-28 pb-16 max-w-7xl mx-auto px-6 sm:px-12">
       <SectionHeading
-        eyebrow="Assistance & Contact"
-        title="We are here to help"
-        description="Whether you have questions about sizes, boutique restocks, custom ribbons, or shipping timelines — get in touch."
+        eyebrow={t('contact.eyebrow')}
+        title={t('contact.title')}
+        description={t('contact.description')}
       />
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 mt-8 items-start">
+      <div className={`grid grid-cols-1 lg:grid-cols-12 gap-12 mt-8 items-start ${isRtl ? 'dir-rtl' : 'dir-ltr'}`}>
         
         {/* =========================================
             CONTACT COORDINATES & INFO (Column 1-5)
@@ -53,17 +56,17 @@ export default function ContactView() {
         <div className="lg:col-span-5 space-y-6">
           
           {/* WhatsApp Direct card */}
-          <GlassCard hoverEffect={true} className="p-6 border-l-4 border-l-green-500 bg-green-50/20">
-            <div className="flex items-start gap-4">
+          <GlassCard hoverEffect={true} className={`p-6 border-ba-gold bg-green-50/20 ${isRtl ? 'border-r-4 text-right' : 'border-l-4 text-left'}`}>
+            <div className={`flex items-start gap-4 ${isRtl ? 'flex-row-reverse' : 'flex-row'}`}>
               <div className="w-12 h-12 rounded-full bg-green-500/10 flex items-center justify-center text-green-500 shrink-0">
                 <MessageCircle className="w-6 h-6 fill-green-500" />
               </div>
-              <div className="space-y-2">
+              <div className="space-y-2 flex-1">
                 <h3 className="font-serif text-lg font-medium text-ba-mocha">
-                  WhatsApp Support
+                  {t('contact.whatsappSupport')}
                 </h3>
                 <p className="text-xs text-ba-text-light font-light leading-relaxed">
-                  Connect with a premium style consultant instantly. Average response time is under 15 minutes.
+                  {t('contact.whatsappDesc')}
                 </p>
                 <a
                   href="https://wa.me/212600000000"
@@ -71,47 +74,47 @@ export default function ContactView() {
                   rel="noreferrer"
                   className="inline-flex items-center gap-2 bg-green-500 hover:bg-green-600 text-white text-xs font-semibold uppercase tracking-wider py-2.5 px-5 rounded-full transition-colors shadow-sm"
                 >
-                  Chat with us
+                  {t('contact.chatButton')}
                 </a>
               </div>
             </div>
           </GlassCard>
 
           {/* Details list card */}
-          <GlassCard hoverEffect={false} className="p-6 sm:p-8 space-y-6">
+          <GlassCard hoverEffect={false} className={`p-6 sm:p-8 space-y-6 ${isRtl ? 'text-right' : 'text-left'}`}>
             <h3 className="font-serif text-lg font-medium text-ba-mocha border-b border-ba-gold/10 pb-4">
-              Our Coordinates
+              {t('contact.coordinates')}
             </h3>
 
             <div className="space-y-5 text-sm font-light text-ba-text-light">
               
               {/* Address */}
-              <div className="flex items-start gap-4">
+              <div className={`flex items-start gap-4 ${isRtl ? 'flex-row-reverse' : 'flex-row'}`}>
                 <MapPin className="w-5 h-5 text-ba-gold shrink-0 mt-0.5" />
                 <div className="space-y-1">
-                  <h4 className="font-medium text-ba-mocha text-xs uppercase tracking-wider">Boutique Showroom</h4>
+                  <h4 className="font-medium text-ba-mocha text-xs uppercase tracking-wider">{t('contact.showroom')}</h4>
                   <p className="text-xs">
-                    Rue de Gauthier, Quartier Gauthier, Casablanca, Morocco. (Showroom visits by appointment only).
+                    {t('contact.showroomDesc')}
                   </p>
                 </div>
               </div>
 
               {/* Phone */}
-              <div className="flex items-start gap-4">
+              <div className={`flex items-start gap-4 ${isRtl ? 'flex-row-reverse' : 'flex-row'}`}>
                 <Phone className="w-5 h-5 text-ba-gold shrink-0 mt-0.5" />
                 <div className="space-y-1">
-                  <h4 className="font-medium text-ba-mocha text-xs uppercase tracking-wider">Inquiries & Orders</h4>
+                  <h4 className="font-medium text-ba-mocha text-xs uppercase tracking-wider">{t('contact.phoneTitle')}</h4>
                   <p className="text-xs font-sans">
-                    +212 600-000000 (Mon - Sat, 9:00 - 19:00 UTC)
+                    {t('contact.phoneDesc')}
                   </p>
                 </div>
               </div>
 
               {/* Email */}
-              <div className="flex items-start gap-4">
+              <div className={`flex items-start gap-4 ${isRtl ? 'flex-row-reverse' : 'flex-row'}`}>
                 <Mail className="w-5 h-5 text-ba-gold shrink-0 mt-0.5" />
                 <div className="space-y-1">
-                  <h4 className="font-medium text-ba-mocha text-xs uppercase tracking-wider">Business & Press</h4>
+                  <h4 className="font-medium text-ba-mocha text-xs uppercase tracking-wider">{t('contact.emailTitle')}</h4>
                   <p className="text-xs font-sans">
                     contact@belleallure.ma
                   </p>
@@ -128,9 +131,9 @@ export default function ContactView() {
             ========================================= */}
         <div className="lg:col-span-7">
           <GlassCard hoverEffect={false} className="p-6 sm:p-8">
-            <h3 className="font-serif text-xl font-medium text-ba-mocha mb-6 border-b border-ba-gold/10 pb-4 flex items-center gap-2">
+            <h3 className={`font-serif text-xl font-medium text-ba-mocha mb-6 border-b border-ba-gold/10 pb-4 flex items-center gap-2 ${isRtl ? 'flex-row-reverse' : 'flex-row'}`}>
               <Mail className="w-5 h-5 text-ba-gold" />
-              <span>Send a Message</span>
+              <span>{t('contact.formTitle')}</span>
             </h3>
 
             {isSent ? (
@@ -142,9 +145,9 @@ export default function ContactView() {
                 <div className="w-12 h-12 rounded-full bg-green-500/20 text-green-500 flex items-center justify-center mx-auto">
                   <CheckCircle className="w-6 h-6" />
                 </div>
-                <h4 className="font-serif text-lg font-medium text-ba-mocha">Message Envoyé !</h4>
+                <h4 className="font-serif text-lg font-medium text-ba-mocha">{t('contact.formSuccess')}</h4>
                 <p className="text-xs text-ba-text-light font-light max-w-sm mx-auto">
-                  Merci ! Votre message a été reçu par l'équipe de Belle Allure. Nous vous répondrons dans les plus brefs délais par email.
+                  {t('contact.formSuccessDesc')}
                 </p>
               </motion.div>
             ) : (
@@ -152,8 +155,8 @@ export default function ContactView() {
                 
                 {/* Name */}
                 <div className="flex flex-col gap-1.5">
-                  <label htmlFor="name" className="text-xs uppercase tracking-wider text-ba-text-light font-medium">
-                    Nom Complet <span className="text-ba-rose">*</span>
+                  <label htmlFor="name" className={`text-xs uppercase tracking-wider text-ba-text-light font-medium ${isRtl ? 'text-right' : 'text-left'}`}>
+                    {t('contact.labelName')} <span className="text-ba-rose">*</span>
                   </label>
                   <input
                     type="text"
@@ -162,15 +165,15 @@ export default function ContactView() {
                     required
                     value={formState.name}
                     onChange={handleChange}
-                    placeholder="Votre nom"
-                    className="bg-white/40 border border-ba-gold/15 focus:border-ba-gold rounded-full py-2.5 px-4 text-xs focus:outline-none placeholder:text-ba-text-light/40"
+                    placeholder={t('contact.placeholderName')}
+                    className={`bg-white/40 border border-ba-gold/15 focus:border-ba-gold rounded-full py-2.5 px-4 text-xs focus:outline-none placeholder:text-ba-text-light/40 ${isRtl ? 'text-right' : 'text-left'}`}
                   />
                 </div>
 
                 {/* Email */}
                 <div className="flex flex-col gap-1.5">
-                  <label htmlFor="email" className="text-xs uppercase tracking-wider text-ba-text-light font-medium">
-                    Adresse Email <span className="text-ba-rose">*</span>
+                  <label htmlFor="email" className={`text-xs uppercase tracking-wider text-ba-text-light font-medium ${isRtl ? 'text-right' : 'text-left'}`}>
+                    {t('contact.labelEmail')} <span className="text-ba-rose">*</span>
                   </label>
                   <input
                     type="email"
@@ -179,34 +182,34 @@ export default function ContactView() {
                     required
                     value={formState.email}
                     onChange={handleChange}
-                    placeholder="votre.email@domain.com"
-                    className="bg-white/40 border border-ba-gold/15 focus:border-ba-gold rounded-full py-2.5 px-4 text-xs focus:outline-none placeholder:text-ba-text-light/40 font-sans"
+                    placeholder={t('contact.placeholderEmail')}
+                    className={`bg-white/40 border border-ba-gold/15 focus:border-ba-gold rounded-full py-2.5 px-4 text-xs focus:outline-none placeholder:text-ba-text-light/40 font-sans ${isRtl ? 'text-right' : 'text-left'}`}
                   />
                 </div>
 
                 {/* Subject */}
                 <div className="flex flex-col gap-1.5">
-                  <label htmlFor="subject" className="text-xs uppercase tracking-wider text-ba-text-light font-medium">
-                    Sujet
+                  <label htmlFor="subject" className={`text-xs uppercase tracking-wider text-ba-text-light font-medium ${isRtl ? 'text-right' : 'text-left'}`}>
+                    {t('contact.labelSubject')}
                   </label>
                   <select
                     id="subject"
                     name="subject"
                     value={formState.subject}
                     onChange={handleChange}
-                    className="bg-white/40 border border-ba-gold/15 focus:border-ba-gold rounded-full py-2.5 px-4 text-xs focus:outline-none text-ba-mocha cursor-pointer"
+                    className={`bg-white/40 border border-ba-gold/15 focus:border-ba-gold rounded-full py-2.5 px-4 text-xs focus:outline-none text-ba-mocha cursor-pointer ${isRtl ? 'text-right' : 'text-left'}`}
                   >
-                    <option value="General Question">General Question</option>
-                    <option value="Order Support">Order & Delivery Status</option>
-                    <option value="Restock Requests">Item Restocks Requests</option>
-                    <option value="Business Inquiries">Collaborations & Wholesale</option>
+                    <option value="General Question">{t('contact.subjects.general')}</option>
+                    <option value="Order Support">{t('contact.subjects.order')}</option>
+                    <option value="Restock Requests">{t('contact.subjects.restock')}</option>
+                    <option value="Business Inquiries">{t('contact.subjects.business')}</option>
                   </select>
                 </div>
 
                 {/* Message */}
                 <div className="flex flex-col gap-1.5">
-                  <label htmlFor="message" className="text-xs uppercase tracking-wider text-ba-text-light font-medium">
-                    Message <span className="text-ba-rose">*</span>
+                  <label htmlFor="message" className={`text-xs uppercase tracking-wider text-ba-text-light font-medium ${isRtl ? 'text-right' : 'text-left'}`}>
+                    {t('contact.labelMessage')} <span className="text-ba-rose">*</span>
                   </label>
                   <textarea
                     id="message"
@@ -215,17 +218,17 @@ export default function ContactView() {
                     rows={4}
                     value={formState.message}
                     onChange={handleChange}
-                    placeholder="Rédigez votre message ici..."
-                    className="bg-white/40 border border-ba-gold/15 focus:border-ba-gold rounded-2xl py-3 px-4 text-xs focus:outline-none placeholder:text-ba-text-light/40 resize-none"
+                    placeholder={t('contact.placeholderMessage')}
+                    className={`bg-white/40 border border-ba-gold/15 focus:border-ba-gold rounded-2xl py-3 px-4 text-xs focus:outline-none placeholder:text-ba-text-light/40 resize-none ${isRtl ? 'text-right' : 'text-left'}`}
                   />
                 </div>
 
                 <button
                   type="submit"
-                  className="w-full bg-ba-mocha hover:bg-ba-gold text-white text-xs font-semibold uppercase tracking-widest py-3.5 rounded-full transition-all flex items-center justify-center gap-2 shadow-sm"
+                  className={`w-full bg-ba-mocha hover:bg-ba-gold text-white text-xs font-semibold uppercase tracking-widest py-3.5 rounded-full transition-all duration-300 flex items-center justify-center gap-2 shadow-sm hover:scale-[1.01] active:scale-95 ${isRtl ? 'flex-row-reverse' : ''}`}
                 >
                   <Send className="w-3.5 h-3.5" />
-                  <span>Envoyer le Message</span>
+                  <span>{t('contact.buttonSend')}</span>
                 </button>
 
               </form>

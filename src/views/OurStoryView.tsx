@@ -1,35 +1,35 @@
 import { motion } from 'motion/react';
 import { Heart, Sparkles, BookOpen, Compass, Stars } from 'lucide-react';
 import GlassCard from '../components/GlassCard';
-import SectionHeading from '../components/SectionHeading';
-import GoldenDivider from '../components/GoldenDivider';
+import { useLanguage } from '../context/LanguageContext';
 
 interface OurStoryViewProps {
   onNavigate: (tab: string) => void;
 }
 
 export default function OurStoryView({ onNavigate }: OurStoryViewProps) {
-  
+  const { t, isRtl } = useLanguage();
+
   const timelineMilestones = [
     {
       year: '2024',
-      title: 'We Started with Very Little',
-      subtitle: 'La Naissance à Casablanca',
-      description: 'In a tiny studio room in Casablanca, Belle Allure was founded on a simple, singular vision: to curate Modest Luxury Accessories of superior elegance that make every modest woman feel absolute dignity, grace, and confidence without compromises.',
+      title: t('ourStory.timeline.t1.title'),
+      subtitle: t('ourStory.timeline.t1.subtitle'),
+      description: t('ourStory.timeline.t1.desc'),
       icon: <Compass className="w-5 h-5 text-ba-gold" />
     },
     {
       year: '2025',
-      title: 'Late Nights Became Normal',
-      subtitle: 'Craftsmanship and Hand-Tied Ribbons',
-      description: 'As collections began to expand, we made a commitment that remains central to this day: every item is personally verified and wrapped inside our iconic blush-colored luxury boxes with double-tied satin gold ribbons. No shortcuts, only pure attention to detail.',
+      title: t('ourStory.timeline.t2.title'),
+      subtitle: t('ourStory.timeline.t2.subtitle'),
+      description: t('ourStory.timeline.t2.desc'),
       icon: <Sparkles className="w-5 h-5 text-ba-gold" />
     },
     {
       year: '2026',
-      title: 'Nationwide Delivery Mastery',
-      subtitle: 'To Every Elegant Woman in Morocco',
-      description: 'Today, Belle Allure serves thousands of gorgeous women from Tangier to Agadir. We support local delivery agents and maintain our 24/48 hours Cash on Delivery service so premium boutique elegance is accessible to every doorstep across the Kingdom.',
+      title: t('ourStory.timeline.t3.title'),
+      subtitle: t('ourStory.timeline.t3.subtitle'),
+      description: t('ourStory.timeline.t3.desc'),
       icon: <Stars className="w-5 h-5 text-ba-gold" />
     }
   ];
@@ -41,7 +41,7 @@ export default function OurStoryView({ onNavigate }: OurStoryViewProps) {
       <section className="relative py-24 sm:py-32 bg-ba-mocha text-white overflow-hidden border-b border-ba-gold/20">
         
         {/* Blurry decorative background image */}
-        <div className="absolute inset-0 opacity-20 bg-cover bg-center" style={{ backgroundImage: 'url("https://belleallure.ma/wp-content/uploads/2026/04/1-1-scaled.jpeg")' }} />
+        <div className="absolute inset-0 opacity-20 bg-cover bg-center animate-pulse" style={{ backgroundImage: 'url("https://belleallure.ma/wp-content/uploads/2026/04/1-1-scaled.jpeg")' }} />
         
         {/* Golden radial atmospheric overlay */}
         <div className="absolute inset-0 bg-radial-gradient from-transparent via-ba-mocha/80 to-ba-mocha" />
@@ -52,7 +52,7 @@ export default function OurStoryView({ onNavigate }: OurStoryViewProps) {
             animate={{ opacity: 1, y: 0 }}
             className="text-xs uppercase tracking-[0.35em] text-ba-gold-light font-semibold block"
           >
-            Our Heritage & Values
+            {t('ourStory.eyebrow')}
           </motion.span>
           <motion.h1
             initial={{ opacity: 0, y: 20 }}
@@ -60,7 +60,7 @@ export default function OurStoryView({ onNavigate }: OurStoryViewProps) {
             transition={{ duration: 0.8, delay: 0.1 }}
             className="font-serif text-4xl sm:text-5xl md:text-6xl tracking-wide leading-tight text-ba-ivory"
           >
-            The Story of Belle Allure
+            {t('ourStory.title')}
           </motion.h1>
           <div className="w-24 h-[1px] bg-ba-gold-light mx-auto my-6" />
           <motion.p
@@ -69,7 +69,7 @@ export default function OurStoryView({ onNavigate }: OurStoryViewProps) {
             transition={{ duration: 0.7, delay: 0.2 }}
             className="text-sm sm:text-base font-light text-ba-ivory/80 leading-relaxed max-w-xl mx-auto"
           >
-            How a humble dream of modest luxury turned into Casablanca’s favorite accessories boutique, wrapped in pink, gold, and hand-woven passion.
+            {t('ourStory.description')}
           </motion.p>
         </div>
       </section>
@@ -80,10 +80,10 @@ export default function OurStoryView({ onNavigate }: OurStoryViewProps) {
           <BookOpen className="w-5 h-5" />
         </div>
         <h2 className="font-serif text-2xl sm:text-3xl font-medium text-ba-mocha">
-          Dignified Style, Selected with Pure Love
+          {t('ourStory.subtitle')}
         </h2>
         <p className="text-sm font-light text-ba-text-light leading-relaxed max-w-2xl mx-auto">
-          At Belle Allure, we believe fashion should elevate, never restrict. Our modest philosophy is reflected in clean geometrical silhouettes, soft materials, and classic champagne golds that speak of inner nobility and outer modesty. Each item tells a tale of design, craftsmanship, and pure boutique devotion.
+          {t('ourStory.narrative')}
         </p>
       </section>
 
@@ -110,10 +110,10 @@ export default function OurStoryView({ onNavigate }: OurStoryViewProps) {
                 }`}
               >
                 
-                {/* 1. Left side Content Card */}
+                {/* 1. Left/Right side Content Card */}
                 <div className="w-full md:w-[45%]">
-                  <GlassCard hoverEffect={true} className="p-6 sm:p-8 space-y-4">
-                    <span className="font-serif text-4xl font-bold bg-clip-text text-transparent bg-gradient-to-b from-ba-gold-light to-ba-gold-deep block">
+                  <GlassCard hoverEffect={true} className={`p-6 sm:p-8 space-y-4 ${isRtl ? 'text-right' : 'text-left'}`}>
+                    <span className="font-serif text-4xl font-bold bg-clip-text text-transparent bg-gradient-to-b from-ba-gold-light to-ba-gold-deep block font-sans">
                       {milestone.year}
                     </span>
                     <div className="space-y-1">
@@ -148,16 +148,16 @@ export default function OurStoryView({ onNavigate }: OurStoryViewProps) {
       <section className="mt-24 text-center space-y-6 max-w-2xl mx-auto px-6">
         <div className="w-12 h-[1px] bg-ba-gold mx-auto" />
         <h3 className="font-serif text-xl sm:text-2xl font-medium text-ba-mocha">
-          Be Part of Our Journey
+          {t('ourStory.ctaTitle')}
         </h3>
         <p className="text-sm font-light text-ba-text-light leading-relaxed max-w-md mx-auto">
-          Explore our signature boutique collection today and experience premium modest lifestyle.
+          {t('ourStory.ctaDesc')}
         </p>
         <button
           onClick={() => onNavigate('shop')}
-          className="bg-ba-mocha hover:bg-ba-gold text-white text-xs font-semibold uppercase tracking-widest py-3.5 px-8 rounded-full transition-all shadow-sm hover:scale-105"
+          className="bg-ba-mocha hover:bg-ba-gold text-white text-xs font-semibold uppercase tracking-widest py-3.5 px-8 rounded-full transition-all duration-300 hover:scale-105 shadow-md active:scale-95"
         >
-          Shop the Boutique
+          {t('ourStory.ctaButton')}
         </button>
       </section>
 

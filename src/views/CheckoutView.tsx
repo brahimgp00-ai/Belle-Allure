@@ -4,6 +4,8 @@ import { ShoppingBag, Truck, CheckCircle2, MessageCircle, ArrowLeft, ArrowRight,
 import { CartItem } from '../types';
 import GlassCard from '../components/GlassCard';
 import SectionHeading from '../components/SectionHeading';
+import { useLanguage } from '../context/LanguageContext';
+import { CATEGORIES } from '../data/products';
 
 interface CheckoutViewProps {
   cart: CartItem[];
@@ -12,6 +14,8 @@ interface CheckoutViewProps {
 }
 
 export default function CheckoutView({ cart, onClearCart, onNavigate }: CheckoutViewProps) {
+  const { t, getLocalized, isRtl } = useLanguage();
+
   // Form input states
   const [formData, setFormData] = useState({
     firstName: '',
@@ -42,7 +46,7 @@ export default function CheckoutView({ cart, onClearCart, onNavigate }: Checkout
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (!formData.firstName || !formData.lastName || !formData.phone || !formData.address) {
-      alert('Veuillez remplir tous les champs obligatoires.');
+      alert(t('contact.formTitle'));
       return;
     }
 
@@ -61,7 +65,7 @@ export default function CheckoutView({ cart, onClearCart, onNavigate }: Checkout
     }, 1500);
   };
 
-  // Standard Morrocan cities list
+  // Standard Moroccan cities list
   const moroccanCities = [
     'Casablanca', 'Rabat', 'Marrakech', 'Tangier', 'Agadir', 'Fez', 'Meknes', 'Oujda', 'Kenitra', 'Tetouan', 'Safi', 'Mohammedia', 'El Jadida'
   ];
@@ -81,9 +85,9 @@ export default function CheckoutView({ cart, onClearCart, onNavigate }: Checkout
           </motion.div>
 
           <div className="space-y-2">
-            <span className="text-xs uppercase tracking-widest text-ba-gold font-bold">Commande Confirmée</span>
+            <span className="text-xs uppercase tracking-widest text-ba-gold font-bold">{t('common.checkoutSuccess')}</span>
             <h2 className="font-serif text-3xl font-medium text-ba-mocha">
-              Merci pour votre confiance !
+              {t('checkout.orderSubmitted')}
             </h2>
           </div>
 
@@ -94,28 +98,28 @@ export default function CheckoutView({ cart, onClearCart, onNavigate }: Checkout
           </div>
 
           <p className="text-sm font-light text-ba-text-light leading-relaxed max-w-md">
-            Our luxury boutique specialists will review and prepare your order right away. We will contact you at <strong>{formData.phone}</strong> to confirm your details before dispatching the parcel.
+            {t('checkout.orderSubmittedDesc')}
           </p>
 
           <div className="pt-4 border-t border-ba-gold/10 w-full space-y-4">
-            <p className="text-xs text-ba-text-light/80">
-              Need immediate assistance? Click below to text us directly on WhatsApp with your order reference.
+            <p className="text-xs text-ba-text-light/80 font-light">
+              {t('checkout.sub')}
             </p>
             <a
               href={`https://wa.me/212600000000?text=Hello%20Belle%20Allure,%20I%20just%20placed%20order%20${orderReference}`}
               target="_blank"
               rel="noreferrer"
-              className="w-full bg-green-500 hover:bg-green-600 text-white py-3 px-6 rounded-full text-xs font-semibold uppercase tracking-widest flex items-center justify-center gap-2 transition-colors shadow-md"
+              className={`w-full bg-green-500 hover:bg-green-600 text-white py-3 px-6 rounded-full text-xs font-semibold uppercase tracking-widest flex items-center justify-center gap-2 transition-colors shadow-md ${isRtl ? 'flex-row-reverse' : ''}`}
             >
-              <MessageCircle className="w-4 h-4 fill-white" />
-              <span>Contact via WhatsApp</span>
+              <MessageCircle className="w-4 h-4 fill-white text-white" />
+              <span>{t('checkout.whatsappConfirm')}</span>
             </a>
             
             <button
               onClick={() => onNavigate('home')}
-              className="text-xs text-ba-mocha hover:text-ba-gold uppercase tracking-wider font-semibold underline block mx-auto"
+              className="text-xs text-ba-mocha hover:text-ba-gold uppercase tracking-wider font-semibold underline block mx-auto transition-colors"
             >
-              Return to Home Page
+              {t('checkout.backHome')}
             </button>
           </div>
         </GlassCard>
@@ -127,12 +131,12 @@ export default function CheckoutView({ cart, onClearCart, onNavigate }: Checkout
   if (cart.length === 0) {
     return (
       <div className="pt-32 pb-16 text-center">
-        <h2 className="font-serif text-2xl text-ba-mocha mb-3">No Items to Checkout</h2>
+        <h2 className="font-serif text-2xl text-ba-mocha mb-3">{t('common.emptyCart')}</h2>
         <button
           onClick={() => onNavigate('shop')}
           className="bg-ba-mocha hover:bg-ba-gold text-white text-xs font-semibold py-3 px-6 rounded-full"
         >
-          Return to Boutique
+          {t('common.backToShop')}
         </button>
       </div>
     );
@@ -144,28 +148,28 @@ export default function CheckoutView({ cart, onClearCart, onNavigate }: Checkout
       {/* Return triggers */}
       <button
         onClick={() => onNavigate('cart')}
-        className="mb-8 flex items-center gap-2 text-xs font-semibold text-ba-text-light hover:text-ba-gold uppercase tracking-wider transition-colors"
+        className={`mb-8 flex items-center gap-2 text-xs font-semibold text-ba-text-light hover:text-ba-gold uppercase tracking-wider transition-colors ${isRtl ? 'flex-row-reverse' : ''}`}
       >
-        <ArrowLeft className="w-4 h-4" />
-        <span>Back to Shopping Bag</span>
+        <ArrowLeft className={`w-4 h-4 ${isRtl ? 'rotate-180' : ''}`} />
+        <span>{t('navbar.cart')}</span>
       </button>
 
       <SectionHeading
-        eyebrow="Cash on Delivery"
-        title="Boutique Checkout"
-        description="Provide your delivery coordinates below. Pay comfortably in cash once our luxury parcel reaches your door."
+        eyebrow={t('common.checkout')}
+        title={t('checkout.title')}
+        description={t('checkout.sub')}
       />
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 mt-8 items-start">
+      <div className={`grid grid-cols-1 lg:grid-cols-12 gap-12 mt-8 items-start ${isRtl ? 'dir-rtl' : 'dir-ltr'}`}>
         
         {/* =========================================
             CHECKOUT FORM DETAILS (Column 1-7)
             ========================================= */}
         <div className="lg:col-span-7">
           <GlassCard hoverEffect={false} className="p-6 sm:p-8">
-            <h3 className="font-serif text-xl font-medium text-ba-mocha mb-6 border-b border-ba-gold/10 pb-4 flex items-center gap-2">
+            <h3 className={`font-serif text-xl font-medium text-ba-mocha mb-6 border-b border-ba-gold/10 pb-4 flex items-center gap-2 ${isRtl ? 'flex-row-reverse' : ''}`}>
               <Truck className="w-5 h-5 text-ba-gold" />
-              <span>Informations de Livraison</span>
+              <span>{t('checkout.stepBilling')}</span>
             </h3>
 
             <form onSubmit={handleSubmit} className="space-y-5">
@@ -173,8 +177,8 @@ export default function CheckoutView({ cart, onClearCart, onNavigate }: Checkout
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 {/* First name */}
                 <div className="flex flex-col gap-1.5">
-                  <label htmlFor="firstName" className="text-xs uppercase tracking-wider text-ba-text-light font-medium">
-                    Prénom <span className="text-ba-rose">*</span>
+                  <label htmlFor="firstName" className={`text-xs uppercase tracking-wider text-ba-text-light font-medium ${isRtl ? 'text-right' : 'text-left'}`}>
+                    {t('checkout.firstName')} <span className="text-ba-rose">*</span>
                   </label>
                   <input
                     type="text"
@@ -183,15 +187,15 @@ export default function CheckoutView({ cart, onClearCart, onNavigate }: Checkout
                     required
                     value={formData.firstName}
                     onChange={handleInputChange}
-                    placeholder="Votre prénom"
-                    className="bg-white/40 border border-ba-gold/15 focus:border-ba-gold rounded-full py-2.5 px-4 text-xs focus:outline-none placeholder:text-ba-text-light/40"
+                    placeholder={t('checkout.firstName')}
+                    className={`bg-white/40 border border-ba-gold/15 focus:border-ba-gold rounded-full py-2.5 px-4 text-xs focus:outline-none placeholder:text-ba-text-light/40 ${isRtl ? 'text-right' : 'text-left'}`}
                   />
                 </div>
 
                 {/* Last name */}
                 <div className="flex flex-col gap-1.5">
-                  <label htmlFor="lastName" className="text-xs uppercase tracking-wider text-ba-text-light font-medium">
-                    Nom <span className="text-ba-rose">*</span>
+                  <label htmlFor="lastName" className={`text-xs uppercase tracking-wider text-ba-text-light font-medium ${isRtl ? 'text-right' : 'text-left'}`}>
+                    {t('checkout.lastName')} <span className="text-ba-rose">*</span>
                   </label>
                   <input
                     type="text"
@@ -200,16 +204,16 @@ export default function CheckoutView({ cart, onClearCart, onNavigate }: Checkout
                     required
                     value={formData.lastName}
                     onChange={handleInputChange}
-                    placeholder="Votre nom"
-                    className="bg-white/40 border border-ba-gold/15 focus:border-ba-gold rounded-full py-2.5 px-4 text-xs focus:outline-none placeholder:text-ba-text-light/40"
+                    placeholder={t('checkout.lastName')}
+                    className={`bg-white/40 border border-ba-gold/15 focus:border-ba-gold rounded-full py-2.5 px-4 text-xs focus:outline-none placeholder:text-ba-text-light/40 ${isRtl ? 'text-right' : 'text-left'}`}
                   />
                 </div>
               </div>
 
               {/* Phone number */}
               <div className="flex flex-col gap-1.5">
-                <label htmlFor="phone" className="text-xs uppercase tracking-wider text-ba-text-light font-medium">
-                  Téléphone <span className="text-ba-rose">*</span>
+                <label htmlFor="phone" className={`text-xs uppercase tracking-wider text-ba-text-light font-medium ${isRtl ? 'text-right' : 'text-left'}`}>
+                  {t('checkout.phone')} <span className="text-ba-rose">*</span>
                 </label>
                 <input
                   type="tel"
@@ -218,25 +222,25 @@ export default function CheckoutView({ cart, onClearCart, onNavigate }: Checkout
                   required
                   value={formData.phone}
                   onChange={handleInputChange}
-                  placeholder="Ex: 0612345678"
-                  className="bg-white/40 border border-ba-gold/15 focus:border-ba-gold rounded-full py-2.5 px-4 text-xs focus:outline-none placeholder:text-ba-text-light/40 font-sans"
+                  placeholder={t('checkout.phonePlaceholder')}
+                  className={`bg-white/40 border border-ba-gold/15 focus:border-ba-gold rounded-full py-2.5 px-4 text-xs focus:outline-none placeholder:text-ba-text-light/40 font-sans ${isRtl ? 'text-right' : 'text-left'}`}
                 />
-                <span className="text-[10px] text-ba-text-light/50 font-light italic">
-                  Nous vous appellerons sur ce numéro pour valider la livraison.
+                <span className={`text-[10px] text-ba-text-light/50 font-light italic ${isRtl ? 'text-right' : 'text-left'}`}>
+                  {t('checkout.sub')}
                 </span>
               </div>
 
               {/* City select */}
               <div className="flex flex-col gap-1.5">
-                <label htmlFor="city" className="text-xs uppercase tracking-wider text-ba-text-light font-medium">
-                  Ville <span className="text-ba-rose">*</span>
+                <label htmlFor="city" className={`text-xs uppercase tracking-wider text-ba-text-light font-medium ${isRtl ? 'text-right' : 'text-left'}`}>
+                  {t('checkout.city')} <span className="text-ba-rose">*</span>
                 </label>
                 <select
                   id="city"
                   name="city"
                   value={formData.city}
                   onChange={handleInputChange}
-                  className="bg-white/40 border border-ba-gold/15 focus:border-ba-gold rounded-full py-2.5 px-4 text-xs focus:outline-none text-ba-mocha cursor-pointer"
+                  className={`bg-white/40 border border-ba-gold/15 focus:border-ba-gold rounded-full py-2.5 px-4 text-xs focus:outline-none text-ba-mocha cursor-pointer ${isRtl ? 'text-right' : 'text-left'}`}
                 >
                   {moroccanCities.map((city) => (
                     <option key={city} value={city}>{city}</option>
@@ -246,8 +250,8 @@ export default function CheckoutView({ cart, onClearCart, onNavigate }: Checkout
 
               {/* Address detail */}
               <div className="flex flex-col gap-1.5">
-                <label htmlFor="address" className="text-xs uppercase tracking-wider text-ba-text-light font-medium">
-                  Adresse de Livraison <span className="text-ba-rose">*</span>
+                <label htmlFor="address" className={`text-xs uppercase tracking-wider text-ba-text-light font-medium ${isRtl ? 'text-right' : 'text-left'}`}>
+                  {t('checkout.address')} <span className="text-ba-rose">*</span>
                 </label>
                 <input
                   type="text"
@@ -256,15 +260,15 @@ export default function CheckoutView({ cart, onClearCart, onNavigate }: Checkout
                   required
                   value={formData.address}
                   onChange={handleInputChange}
-                  placeholder="N° de rue, appartement, quartier..."
-                  className="bg-white/40 border border-ba-gold/15 focus:border-ba-gold rounded-full py-2.5 px-4 text-xs focus:outline-none placeholder:text-ba-text-light/40"
+                  placeholder={t('checkout.addressPlaceholder')}
+                  className={`bg-white/40 border border-ba-gold/15 focus:border-ba-gold rounded-full py-2.5 px-4 text-xs focus:outline-none placeholder:text-ba-text-light/40 ${isRtl ? 'text-right' : 'text-left'}`}
                 />
               </div>
 
               {/* Delivery notes (optional) */}
               <div className="flex flex-col gap-1.5">
-                <label htmlFor="notes" className="text-xs uppercase tracking-wider text-ba-text-light font-medium">
-                  Notes de livraison <span className="text-ba-text-light/50">(Optionnel)</span>
+                <label htmlFor="notes" className={`text-xs uppercase tracking-wider text-ba-text-light font-medium ${isRtl ? 'text-right' : 'text-left'}`}>
+                  {t('checkout.notes')}
                 </label>
                 <textarea
                   id="notes"
@@ -272,22 +276,22 @@ export default function CheckoutView({ cart, onClearCart, onNavigate }: Checkout
                   rows={3}
                   value={formData.notes}
                   onChange={handleInputChange}
-                  placeholder="Instructions particulières pour le livreur..."
-                  className="bg-white/40 border border-ba-gold/15 focus:border-ba-gold rounded-2xl py-3 px-4 text-xs focus:outline-none placeholder:text-ba-text-light/40 resize-none"
+                  placeholder={t('checkout.notesPlaceholder')}
+                  className={`bg-white/40 border border-ba-gold/15 focus:border-ba-gold rounded-2xl py-3 px-4 text-xs focus:outline-none placeholder:text-ba-text-light/40 resize-none ${isRtl ? 'text-right' : 'text-left'}`}
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={isLoading}
-                className="w-full mt-6 bg-ba-mocha hover:bg-ba-gold text-white text-xs font-semibold uppercase tracking-widest py-4 rounded-full transition-all flex items-center justify-center gap-2 shadow-md hover:scale-105 disabled:opacity-50"
+                className="w-full mt-6 bg-ba-mocha hover:bg-ba-gold text-white text-xs font-semibold uppercase tracking-widest py-4 rounded-full transition-all duration-300 flex items-center justify-center gap-2 shadow-md hover:scale-[1.01] active:scale-95 disabled:opacity-50"
               >
                 {isLoading ? (
                   <span>Processing...</span>
                 ) : (
                   <>
-                    <span>Place Order (Payer à la livraison)</span>
-                    <ArrowRight className="w-4 h-4" />
+                    <span>{t('checkout.placeOrder', { total })}</span>
+                    <ArrowRight className={`w-4 h-4 ${isRtl ? 'rotate-180' : ''}`} />
                   </>
                 )}
               </button>
@@ -300,68 +304,68 @@ export default function CheckoutView({ cart, onClearCart, onNavigate }: Checkout
             BILLS BREAKDOWN SUMMARY (Column 8-12)
             ========================================= */}
         <div className="lg:col-span-5">
-          <GlassCard hoverEffect={false} className="p-6 space-y-6">
+          <GlassCard hoverEffect={false} className={`p-6 space-y-6 ${isRtl ? 'text-right' : 'text-left'}`}>
             <h3 className="font-serif text-lg font-medium text-ba-mocha border-b border-ba-gold/10 pb-4">
-              Your Order Contents
+              {t('checkout.summaryTitle')}
             </h3>
 
             {/* List of items */}
-            <div className="divide-y divide-ba-gold/5 max-h-72 overflow-y-auto pr-1 space-y-3.5">
+            <div className={`divide-y divide-ba-gold/5 max-h-72 overflow-y-auto space-y-3.5 ${isRtl ? 'pl-1' : 'pr-1'}`}>
               {cart.map((item) => (
-                <div key={item.product.id} className="flex gap-4 items-center pt-3.5 first:pt-0">
+                <div key={item.product.id} className={`flex gap-4 items-center pt-3.5 first:pt-0 ${isRtl ? 'flex-row-reverse' : ''}`}>
                   <div className="w-12 h-12 rounded-lg overflow-hidden bg-ba-blush/20 shrink-0 border border-ba-gold/10">
                     <img
                       src={item.product.images[0]}
-                      alt={item.product.name}
+                      alt={getLocalized(item.product, 'name')}
                       className="w-full h-full object-cover"
                       referrerPolicy="no-referrer"
                     />
                   </div>
                   <div className="flex-grow min-w-0">
                     <h4 className="font-serif text-sm font-medium text-ba-mocha line-clamp-1">
-                      {item.product.name}
+                      {getLocalized(item.product, 'name')}
                     </h4>
                     <span className="text-xs text-ba-text-light/80 font-sans font-light">
-                      Qty: {item.quantity} × {item.product.price} DH
+                      {t('common.quantity')}: {item.quantity} × {item.product.price} {t('common.currency')}
                     </span>
                   </div>
                   <span className="text-sm font-semibold text-ba-mocha font-sans shrink-0">
-                    {item.product.price * item.quantity} DH
+                    {item.product.price * item.quantity} {t('common.currency')}
                   </span>
                 </div>
               ))}
             </div>
 
             {/* Price Calculations */}
-            <div className="space-y-3 pt-4 border-t border-ba-gold/15 text-sm font-light text-ba-text-light">
-              <div className="flex justify-between">
-                <span>Subtotal</span>
-                <span className="font-medium text-ba-mocha font-sans">{subtotal} DH</span>
+            <div className={`space-y-3 pt-4 border-t border-ba-gold/15 text-sm font-light text-ba-text-light ${isRtl ? 'text-right' : 'text-left'}`}>
+              <div className={`flex justify-between ${isRtl ? 'flex-row-reverse' : ''}`}>
+                <span>{t('common.subtotal')}</span>
+                <span className="font-medium text-ba-mocha font-sans">{subtotal} {t('common.currency')}</span>
               </div>
-              <div className="flex justify-between">
-                <span>Shipping & Delivery</span>
+              <div className={`flex justify-between ${isRtl ? 'flex-row-reverse' : ''}`}>
+                <span>{t('common.delivery')}</span>
                 <span className="font-medium text-ba-mocha font-sans">
-                  {deliveryCharge === 0 ? 'FREE' : `${deliveryCharge} DH`}
+                  {deliveryCharge === 0 ? t('common.deliveryFree') : `${deliveryCharge} ${t('common.currency')}`}
                 </span>
               </div>
-              <div className="flex justify-between text-base font-semibold text-ba-mocha pt-3 border-t border-ba-gold/10">
-                <span>Total Amount</span>
-                <span className="text-lg text-ba-gold font-sans">{total} DH</span>
+              <div className={`flex justify-between text-base font-semibold text-ba-mocha pt-3 border-t border-ba-gold/10 ${isRtl ? 'flex-row-reverse' : ''}`}>
+                <span>{t('common.total')}</span>
+                <span className="text-lg text-ba-gold font-sans">{total} {t('common.currency')}</span>
               </div>
             </div>
 
             {/* Safety policy checks */}
-            <div className="bg-ba-gold/5 border border-ba-gold/15 p-4 rounded-xl space-y-3.5 text-xs text-ba-text-light font-light leading-relaxed">
-              <div className="flex items-start gap-2.5">
+            <div className={`bg-ba-gold/5 border border-ba-gold/15 p-4 rounded-xl space-y-3.5 text-xs text-ba-text-light font-light leading-relaxed ${isRtl ? 'text-right' : 'text-left'}`}>
+              <div className={`flex items-start gap-2.5 ${isRtl ? 'flex-row-reverse' : ''}`}>
                 <Truck className="w-4 h-4 text-ba-gold shrink-0 mt-0.5" />
                 <span>
-                  <strong>Cash on Delivery (COD):</strong> You only pay in cash when the delivery agent hands over the packaged box to you.
+                  <strong>{t('checkout.codTitle')}:</strong> {t('checkout.codDesc')}
                 </span>
               </div>
-              <div className="flex items-start gap-2.5">
+              <div className={`flex items-start gap-2.5 ${isRtl ? 'flex-row-reverse' : ''}`}>
                 <ShieldAlert className="w-4 h-4 text-ba-gold shrink-0 mt-0.5" />
                 <span>
-                  Our support lines are open 24/7. Your satisfaction is protected by our luxury quality check protocols.
+                  {t('footer.description')}
                 </span>
               </div>
             </div>

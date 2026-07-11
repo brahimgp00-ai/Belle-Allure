@@ -2,6 +2,8 @@ import { motion } from 'motion/react';
 import { Product } from '../types';
 import { Star, ShoppingBag, Eye } from 'lucide-react';
 import GlassCard from './GlassCard';
+import { useLanguage } from '../context/LanguageContext';
+import { CATEGORIES } from '../data/products';
 
 interface ProductCardProps {
   product: Product;
@@ -16,10 +18,15 @@ export default function ProductCard({
   onViewProduct,
   index = 0
 }: ProductCardProps) {
+  const { t, getLocalized, isRtl } = useLanguage();
+
   const isSale = product.originalPrice && product.originalPrice > product.price;
   const discountPercent = isSale && product.originalPrice
     ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)
     : 0;
+
+  const catObj = CATEGORIES.find(c => c.id === product.category);
+  const localizedCategoryName = catObj ? getLocalized(catObj, 'name') : product.category;
 
   return (
     <motion.div
@@ -30,16 +37,21 @@ export default function ProductCard({
       className="group relative h-full flex flex-col"
     >
       <GlassCard className="h-full flex flex-col p-4 overflow-hidden relative" hoverEffect={true}>
-        {/* Sale Tag */}
+        
+        {/* Sale Tag (Responsive to LTR/RTL) */}
         {isSale && (
-          <div className="absolute top-4 left-4 z-20 bg-ba-mauve text-white text-[10px] sm:text-xs font-medium tracking-wider uppercase px-2.5 py-1 rounded-full shadow-sm">
-            Sale -{discountPercent}%
+          <div className={`absolute top-4 z-20 bg-ba-mauve text-white text-[10px] sm:text-xs font-semibold tracking-wider uppercase px-2.5 py-1 rounded-full shadow-sm ${
+            isRtl ? 'right-4 left-auto' : 'left-4 right-auto'
+          }`}>
+            {t('common.sale')} -{discountPercent}%
           </div>
         )}
 
-        {/* Floating Stars Rating Tag */}
+        {/* Floating Stars Rating Tag (Responsive to LTR/RTL) */}
         {product.rating && (
-          <div className="absolute top-4 right-4 z-20 bg-white/80 backdrop-blur-sm border border-ba-ivory text-[10px] font-medium text-ba-mocha px-2 py-0.5 rounded-full flex items-center gap-1">
+          <div className={`absolute top-4 z-20 bg-white/80 backdrop-blur-sm border border-ba-ivory text-[10px] font-semibold text-ba-mocha px-2.5 py-0.5 rounded-full flex items-center gap-1 ${
+            isRtl ? 'left-4 right-auto flex-row-reverse' : 'right-4 left-auto'
+          }`}>
             <Star className="w-3 h-3 fill-ba-gold text-ba-gold" />
             <span>{product.rating.toFixed(1)}</span>
           </div>
@@ -53,7 +65,7 @@ export default function ProductCard({
           {/* Main Product Image */}
           <img
             src={product.images[0]}
-            alt={product.name}
+            alt={getLocalized(product, 'name')}
             className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
             loading="lazy"
             referrerPolicy="no-referrer"
@@ -63,7 +75,7 @@ export default function ProductCard({
           {product.images[1] && (
             <img
               src={product.images[1]}
-              alt={`${product.name} alternate view`}
+              alt={`${getLocalized(product, 'name')} alternate view`}
               className="absolute inset-0 w-full h-full object-cover object-center opacity-0 transition-all duration-700 ease-out group-hover:opacity-100 group-hover:scale-105"
               loading="lazy"
               referrerPolicy="no-referrer"
@@ -77,7 +89,7 @@ export default function ProductCard({
                 e.stopPropagation();
                 onViewProduct(product.slug);
               }}
-              className="bg-white/90 hover:bg-ba-gold hover:text-white text-ba-mocha w-10 h-10 rounded-full flex items-center justify-center shadow-lg transition-colors duration-300 transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300"
+              className="bg-white/90 hover:bg-ba-gold hover:text-white text-ba-mocha w-10 h-10 rounded-full flex items-center justify-center shadow-lg transition-all duration-300 transform translate-y-4 group-hover:translate-y-0"
               aria-label="Quick View"
               title="Quick View"
             >
@@ -88,7 +100,7 @@ export default function ProductCard({
                 e.stopPropagation();
                 onAddToCart(product);
               }}
-              className="bg-white/90 hover:bg-ba-mocha hover:text-white text-ba-mocha w-10 h-10 rounded-full flex items-center justify-center shadow-lg transition-colors duration-300 transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300 delay-75"
+              className="bg-white/90 hover:bg-ba-mocha hover:text-white text-ba-mocha w-10 h-10 rounded-full flex items-center justify-center shadow-lg transition-all duration-300 transform translate-y-4 group-hover:translate-y-0 delay-75"
               aria-label="Add to Cart"
               title="Add to Cart"
             >
@@ -99,23 +111,23 @@ export default function ProductCard({
 
         {/* Product Meta details */}
         <div className="flex flex-col flex-grow text-center">
-          <span className="text-[10px] text-ba-gold-deep font-semibold uppercase tracking-widest mb-1">
-            {product.category}
+          <span className="text-[10px] text-ba-gold-deep font-semibold uppercase tracking-widest mb-1 font-sans">
+            {localizedCategoryName}
           </span>
           <h3 
             onClick={() => onViewProduct(product.slug)}
             className="font-serif text-base sm:text-lg font-medium text-ba-mocha mb-2 cursor-pointer hover:text-ba-gold line-clamp-1 transition-colors duration-200"
           >
-            {product.name}
+            {getLocalized(product, 'name')}
           </h3>
 
-          <div className="mt-auto flex items-center justify-center gap-2">
+          <div className={`mt-auto flex items-center justify-center gap-2 ${isRtl ? 'flex-row-reverse' : ''}`}>
             <span className="text-sm sm:text-base font-semibold text-ba-gold font-sans">
-              {product.price} DH
+              {product.price} {t('common.currency')}
             </span>
             {isSale && (
-              <span className="text-xs text-ba-text-light/60 line-through font-light">
-                {product.originalPrice} DH
+              <span className="text-xs text-ba-text-light/60 line-through font-light font-sans">
+                {product.originalPrice} {t('common.currency')}
               </span>
             )}
           </div>
@@ -125,10 +137,10 @@ export default function ProductCard({
         <div className="mt-4 pt-3 border-t border-ba-gold/5 opacity-0 h-0 group-hover:opacity-100 group-hover:h-auto overflow-hidden transition-all duration-300">
           <button
             onClick={() => onAddToCart(product)}
-            className="w-full bg-ba-mocha hover:bg-ba-gold text-white text-xs font-medium uppercase tracking-wider py-2 px-4 rounded-full transition-colors duration-300 flex items-center justify-center gap-2"
+            className={`w-full bg-ba-mocha hover:bg-ba-gold text-white text-xs font-semibold uppercase tracking-wider py-2.5 px-4 rounded-full transition-colors duration-300 flex items-center justify-center gap-2 ${isRtl ? 'flex-row-reverse' : ''}`}
           >
             <ShoppingBag className="w-3.5 h-3.5" />
-            Add to Cart
+            <span>{t('common.addToCart')}</span>
           </button>
         </div>
       </GlassCard>

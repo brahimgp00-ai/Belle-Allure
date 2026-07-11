@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { MessageCircle } from 'lucide-react';
+import { MessageCircle, ShoppingBag } from 'lucide-react';
 import { CartItem, Product } from './types';
 
 // Import Views
@@ -16,13 +16,21 @@ import ContactView from './views/ContactView';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 
+// Import Language Context
+import { useLanguage } from './context/LanguageContext';
+
 export default function App() {
+  const { t, getLocalized, isRtl } = useLanguage();
+
   // Navigation Tab states
   const [currentTab, setCurrentTab] = useState<string>('home');
   const [selectedProductSlug, setSelectedProductSlug] = useState<string | null>(null);
 
   // Shopping Cart state
   const [cart, setCart] = useState<CartItem[]>([]);
+
+  // Premium Toast Notification state
+  const [toast, setToast] = useState<{ productName: string; id: number } | null>(null);
 
   // 1. Load initial cart from LocalStorage on mount
   useEffect(() => {
@@ -46,6 +54,15 @@ export default function App() {
     }
   };
 
+  // Automatically clear active toast after 4 seconds
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => {
+      setToast(null);
+    }, 4000);
+    return () => clearTimeout(timer);
+  }, [toast]);
+
   // Navigations dispatcher (always resets window scroll position)
   const handleNavigate = (tab: string, slug?: string) => {
     if (slug) {
@@ -68,8 +85,11 @@ export default function App() {
 
     saveCart(updatedCart);
     
-    // Quick luxury feedback notification
-    alert(`"${product.name}" a été ajouté à votre panier avec succès !`);
+    // Custom luxury toast feedback notification instead of raw browser alert
+    setToast({
+      productName: getLocalized(product, 'name'),
+      id: Date.now()
+    });
   };
 
   // Stepper quantity update
@@ -184,17 +204,48 @@ export default function App() {
         href="https://wa.me/212600000000"
         target="_blank"
         rel="noreferrer"
-        className="fixed bottom-6 right-6 z-40 bg-green-500 hover:bg-green-600 text-white p-4 rounded-full shadow-[0_8px_32px_rgba(34,197,94,0.35)] transition-all duration-300 hover:scale-110 flex items-center justify-center group"
+        className={`fixed bottom-6 z-40 bg-green-500 hover:bg-green-600 text-white p-4 rounded-full shadow-[0_8px_32px_rgba(34,197,94,0.35)] transition-all duration-300 hover:scale-110 flex items-center justify-center group ${
+          isRtl ? 'left-6' : 'right-6'
+        }`}
         aria-label="Direct WhatsApp Assistance"
         title="Direct WhatsApp assistance"
       >
         <MessageCircle className="w-6 h-6 fill-white" />
         
         {/* Hover Slideout Label */}
-        <span className="max-w-0 overflow-hidden group-hover:max-w-xs group-hover:ml-2 text-xs font-semibold uppercase tracking-wider transition-all duration-300 ease-out whitespace-nowrap">
-          Assistance WhatsApp
+        <span className={`max-w-0 overflow-hidden group-hover:max-w-xs text-xs font-semibold uppercase tracking-wider transition-all duration-300 ease-out whitespace-nowrap ${
+          isRtl ? 'group-hover:mr-2' : 'group-hover:ml-2'
+        }`}>
+          {t('navbar.assistance')} WhatsApp
         </span>
       </a>
+
+      {/* Premium custom Toast notification popup */}
+      <AnimatePresence>
+        {toast && (
+          <motion.div
+            initial={{ opacity: 0, y: 50, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 20, scale: 0.95 }}
+            transition={{ type: 'spring', damping: 20, stiffness: 300 }}
+            className={`fixed bottom-24 z-50 max-w-sm w-full px-6 ${isRtl ? 'left-0 right-auto' : 'right-0 left-auto'}`}
+          >
+            <div className={`bg-white/95 backdrop-blur-md border border-ba-gold/20 text-ba-mocha p-4 rounded-2xl shadow-xl flex items-center gap-3.5 ${
+              isRtl ? 'flex-row-reverse text-right' : 'text-left'
+            }`}>
+              <div className="w-10 h-10 rounded-full bg-ba-gold/10 flex items-center justify-center text-ba-gold shrink-0">
+                <ShoppingBag className="w-5 h-5 text-ba-gold" />
+              </div>
+              <div>
+                <h4 className="font-serif text-sm font-semibold text-ba-mocha">{t('common.addedToCart')}</h4>
+                <p className="text-xs text-ba-text-light font-light leading-snug mt-0.5">
+                  <span className="font-serif italic font-medium text-ba-mocha">"{toast.productName}"</span> {t('common.addedSuccess')}
+                </p>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Elegant Boutique Footer */}
       <Footer onNavigate={handleNavigate} />
